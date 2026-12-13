@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Library Tycoon — 3D Game</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9edcf3;font-family:system-ui,Segoe UI,sans-serif}#world{position:fixed;inset:0}canvas{display:block}
+.hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 5px #12385f88}
+.logo{position:absolute;top:17px;left:20px;font-size:26px;line-height:.85;font-weight:1000;letter-spacing:-1px;-webkit-text-stroke:1px #164d7b;text-shadow:0 3px #164d7b,0 6px 12px #12385f77}.logo span{display:block;color:#ffdc72;font-size:22px}
+.stats{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px}.chip{background:#153d67df;border:2px solid #ffffffa8;border-radius:18px;padding:8px 13px;font-weight:900;font-size:13px;white-space:nowrap}
+.nav{position:absolute;right:18px;top:105px;display:grid;gap:10px;pointer-events:auto}.nav button,.action{border:2px solid #fff;background:linear-gradient(#fff,#dcefff);color:#174b76;border-radius:17px;padding:11px 14px;font-weight:900;box-shadow:0 4px 0 #3976a4,0 7px 15px #12385f55;cursor:pointer}.nav button{font-size:22px;min-width:75px}.nav small{display:block;font-size:10px}
+#vrBtn{background:linear-gradient(130deg,#4e49b9,#078dce);color:white;border:3px solid #bff2ff;box-shadow:0 0 0 4px #36c9ff66,0 6px 18px #12385f88}
+.bottom{position:absolute;left:18px;right:18px;bottom:16px;display:flex;align-items:end;justify-content:space-between}.pad{width:130px;height:130px;border-radius:50%;background:#14395b66;border:2px solid #ffffff88;position:relative;pointer-events:auto}.pad button{position:absolute;width:38px;height:38px;border:0;border-radius:50%;background:#ffffffc9;color:#174b76;font-size:18px}.up{top:5px;left:46px}.down{bottom:5px;left:46px}.left{left:5px;top:46px}.right{right:5px;top:46px}
+.actions{display:flex;gap:10px;pointer-events:auto}.round{border:2px solid white;border-radius:50%;width:60px;height:60px;background:#153d67b9;color:white;font-size:25px;cursor:pointer}
+.prompt{position:absolute;left:50%;bottom:26%;transform:translateX(-50%);padding:9px 17px;border-radius:14px;background:#12385fdd;border:1px solid #fff9;font-weight:900;font-size:13px;display:none;white-space:nowrap}
+.drawer{position:fixed;right:18px;bottom:18px;width:min(355px,calc(100vw - 36px));max-height:70vh;overflow:auto;background:#f7fcff;border:3px solid white;border-radius:22px;padding:16px;color:#183d5c;box-shadow:0 12px 35px #12385f88;display:none;z-index:4}.drawer.show{display:block}.drawerHead{display:flex;justify-content:space-between;align-items:center}.drawer h2{font-size:17px;margin:0}.x{border:0;background:#dceef8;border-radius:50%;width:30px;height:30px;font-weight:900;cursor:pointer}.bookrow{display:flex;align-items:center;gap:10px;background:#eaf6fd;border-radius:13px;padding:9px;margin-top:8px}.cover{width:43px;height:55px;border-radius:5px;background:linear-gradient(140deg,#087eb2,#163f6b);color:#fff;display:grid;place-items:center;font-size:21px;flex-shrink:0}.bookrow b{font-size:12px}.bookrow small{display:block;color:#69869a;font-size:10px}.bookrow button,.buy{margin-left:auto;border:0;background:#19a95b;color:white;border-radius:10px;padding:8px 10px;font-weight:900;cursor:pointer}.buy:disabled{opacity:.4}
+.catalogSearch{width:100%;padding:11px 12px;border:2px solid #c8e2f1;border-radius:12px;font:inherit;color:#183d5c;outline:none;margin:5px 0 8px}.catalogSearch:focus{border-color:#1689b8;box-shadow:0 0 0 3px #1689b822}.bookActions{display:flex;gap:8px;margin-top:8px}.bookActions button{flex:1;border:0;border-radius:10px;padding:10px;font-weight:900;color:white;cursor:pointer}.readBtn{background:#1689b8}.borrowBtn{background:#19a95b}.returnBtn{background:#e27a25!important}.detailCard{background:#fff;border:1px solid #d9eaf4;border-radius:14px;padding:12px;margin-top:10px}.detailCard p{font-size:11px;line-height:1.5;color:#58768b}.meta{font-size:10px;color:#69869a;margin-top:4px}.builditem{display:flex;align-items:center;gap:9px;background:#eaf6fd;border-radius:13px;padding:9px;margin-top:8px}.builditem button{margin-left:auto;border:0;background:#1689b8;color:#fff;border-radius:10px;padding:8px 10px;font-weight:900;cursor:pointer}
+.gamepage{position:fixed;inset:0;z-index:12;display:none;background:linear-gradient(145deg,#eaf7ff,#f8fcff 55%,#e4f2fa);color:#173d5d;overflow:auto;text-shadow:none;padding:clamp(14px,3vw,34px)}.gamepage.show{display:block}.pageinner{max-width:1050px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}.pagebar{display:flex;align-items:center;gap:12px;padding:8px 0 18px;border-bottom:1px solid #cfe4f1}.pageback{border:0;border-radius:13px;padding:11px 15px;background:#174d75;color:white;font-weight:900;cursor:pointer}.pagetitle{font-size:clamp(21px,3vw,32px);font-weight:950;margin:0}.pagesub{color:#68869a;font-size:13px;margin:7px 0 18px}.pagecontent{padding:18px 0 35px}.pagegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:13px}.pagebook{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #d3e8f4;border-radius:17px;padding:13px;box-shadow:0 5px 14px #1b5a8010}.pagebook .cover{width:58px;height:76px;font-size:26px}.pagebookinfo{min-width:0;flex:1}.pagebookinfo b{display:block;font-size:14px}.pagebookinfo small{display:block;color:#6a879a;font-size:11px;margin-top:4px}.pagebook button,.pageprimary{border:0;border-radius:12px;background:#1689b8;color:#fff;padding:10px 13px;font-weight:900;cursor:pointer}.pageempty{padding:28px;text-align:center;color:#6a879a;background:white;border:1px dashed #b9d8e9;border-radius:18px}.bookdetail{display:grid;grid-template-columns:minmax(130px,220px) 1fr;gap:24px;background:white;border:1px solid #d3e8f4;border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 25px #1b5a8010}.bigcover{min-height:250px;border-radius:13px;background:linear-gradient(145deg,#087eb2,#163f6b);color:white;display:grid;place-items:center;font-size:76px;box-shadow:inset -8px 0 0 #ffffff22}.bookdetail h2{margin:0 0 8px;font-size:clamp(22px,3vw,30px)}.bookdetail p{line-height:1.7;color:#526f83}.bookmeta{font-size:13px;color:#668397;line-height:1.9}.pageactions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.pageactions button{border:0;border-radius:13px;padding:13px 20px;color:#fff;font-weight:950;cursor:pointer}.page-read{background:#1689b8}.page-borrow{background:#16a05d}.page-return{background:#df7927}.readerpaper{max-width:760px;margin:0 auto;background:#fff;border:1px solid #d3e8f4;border-radius:20px;padding:clamp(20px,5vw,48px);box-shadow:0 8px 25px #1b5a8010}.readerpaper h2{text-align:center;color:#174d75}.readerpaper p{font-size:16px;line-height:2;color:#304e63}.page-search{width:100%;padding:14px 16px;border:2px solid #c8e2f1;border-radius:14px;font:inherit;margin-bottom:16px}.page-status{display:inline-block;background:#e6f7ee;color:#167747;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:900}.page-status.loan{background:#fff0df;color:#a75c16}@media(max-width:620px){.bookdetail{grid-template-columns:1fr}.bigcover{min-height:170px}.pagebook{padding:10px}.pagebook button{padding:9px}}
+.toast{position:fixed;top:17%;left:50%;transform:translate(-50%,-8px);background:#12385feF;color:white;border:1px solid #fff8;border-radius:15px;padding:11px 17px;font-weight:850;opacity:0;transition:.2s;z-index:8;text-align:center;max-width:90vw}.toast.show{opacity:1;transform:translate(-50%,0)}
+#vrHint{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#12385fdd;color:#fff;border-radius:20px;padding:7px 12px;font-size:11px;font-weight:900;display:none;z-index:3}
+@media(max-width:600px){.logo{font-size:19px;top:12px;left:10px}.logo span{font-size:16px}.stats{top:62px;left:10px;transform:none}.chip{font-size:11px;padding:6px 8px}.nav{right:9px;top:115px}.nav button{padding:8px;min-width:60px}.bottom{left:9px;right:9px;bottom:10px}.pad{width:112px;height:112px}.up{left:37px}.down{left:37px}.left{top:37px}.right{top:37px}.round{width:53px;height:53px}.prompt{bottom:25%}}
+
+.missionlist{display:grid;gap:12px}.missionitem{display:flex;gap:13px;align-items:center;background:#fff;border:1px solid #d3e8f4;border-radius:17px;padding:14px;box-shadow:0 5px 14px #1b5a8010}.missionicon{width:48px;height:48px;flex-shrink:0;border-radius:14px;background:#e7f5fc;display:grid;place-items:center;font-size:25px}.missionbody{flex:1;min-width:0}.missionbody b{display:block;font-size:14px}.missionbody small{display:block;color:#68869a;font-size:11px;margin-top:4px}.missionbar{height:8px;border-radius:20px;background:#e5eff5;overflow:hidden;margin-top:9px}.missionbar span{display:block;height:100%;background:linear-gradient(90deg,#1689b8,#37bf91);border-radius:20px}.missionreward{font-size:11px;font-weight:900;color:#a56b12;margin-top:6px}.missionclaim{border:0;border-radius:11px;padding:10px 12px;background:#16a05d;color:#fff;font-weight:900;cursor:pointer}.missionclaim:disabled{background:#b8cbd5}.arrangeitem{display:grid;grid-template-columns:1fr minmax(140px,220px) auto;gap:10px;align-items:center;background:#fff;border:1px solid #d3e8f4;border-radius:15px;padding:12px;margin-bottom:10px}.arrangeitem b{display:block;font-size:13px}.arrangeitem small{display:block;color:#68869a;font-size:11px;margin-top:3px}.arrangeitem select{min-width:0;width:100%;padding:10px;border:1px solid #c8e2f1;border-radius:10px;background:#f7fcff;color:#173d5d}.arrangeitem button{border:0;border-radius:10px;background:#1689b8;color:#fff;padding:10px 12px;font-weight:900;cursor:pointer}.shelf-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.shelf-tools button{border:0;border-radius:12px;padding:11px 14px;background:#1689b8;color:white;font-weight:900;cursor:pointer}
+@media(max-width:620px){.arrangeitem{grid-template-columns:1fr 1fr}.arrangeitem>div:first-child{grid-column:1/-1}.arrangeitem button{width:100%}}
+
+</style>
+</head>
+<body>
+<div id="world"></div>
+<div class="hud">
+ <div class="logo">LIBRARY <span>TYCOON</span></div>
+ <div class="stats"><div class="chip">🪙 <span id="coins">120</span></div><div class="chip">⭐ LV <span id="level">1</span></div><div class="chip">📚 <span id="count">3</span></div></div>
+ <div class="nav">
+  <button id="missionsBtn">⭐<small>MISI</small></button>
+  <button id="arrangeBtn">🗂️<small>ATUR BUKU</small></button>
+  <button id="opacBtn">🔎<small>OPAC</small></button>
+  <button id="borrowedBtn">📖<small>DIPINJAM</small></button>
+  <button id="collectionBtn">📚<small>KOLEKSI</small></button>
+  <button id="buildBtn">🔨<small>BANGUN</small></button>
+  <button id="vrBtn">🥽<small>VR MODE</small></button>
+ </div>
+ <div class="bottom">
+  <div class="pad"><button class="up" data-move="up">▲</button><button class="down" data-move="down">▼</button><button class="left" data-move="left">◀</button><button class="right" data-move="right">▶</button></div>
+  <div class="actions"><button class="round" id="run">🏃</button><button class="round" id="interact">E</button></div>
+ </div>
+ <div class="prompt" id="prompt">E · INTERAKSI</div>
+</div>
+<div id="vrHint">VR AKTIF · Gerakkan kepala untuk melihat sekitar · Tombol grip/trigger untuk keluar</div>
+<aside class="drawer" id="drawer">
+ <div class="drawerHead"><h2 id="drawerTitle">📚 Koleksi Perpustakaan</h2><button class="x" id="closeDrawer">✕</button></div>
+ <p id="drawerDesc" style="font-size:11px;color:#6b8799;margin:7px 0">Tambahkan buku baru ke rak perpustakaanmu.</p>
+ <div id="owned"></div>
+ <h2 id="shopTitle" style="font-size:14px;margin-top:15px">🛒 Toko Koleksi</h2>
+ <div id="shop"></div>
+</aside>
+<section class="gamepage" id="gamePage"><div class="pageinner"><header class="pagebar"><button class="pageback" id="pageBack">← Kembali</button><div><h1 class="pagetitle" id="pageTitle">Katalog Buku</h1><div class="pagesub" id="pageSubtitle"></div></div></header><main class="pagecontent" id="pageContent"></main></div></section>
+<div class="toast" id="toast"></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { VRButton } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/webxr/VRButton.js';
+
+const mount=document.getElementById('world');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf5);scene.fog=new THREE.Fog(0x9bdcf5,18,42);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,100);camera.position.set(0,3,8);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.xr.enabled=true;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdff5ff,0x9b7653,2.1));
+const sun=new THREE.DirectionalLight(0xfff1d7,2.2);sun.position.set(-5,12,7);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
+const wood=mat(0x9a613b),woodDark=mat(0x68432e),floorMat=mat(0xe8d5b8),wallMat=mat(0xf0d8bd),blue=mat(0x1689b8),green=mat(0x4e9b6b);
+function box(w,h,d,m,x,y,z){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+box(32,.3,28,floorMat,0,-.2,0);box(32,8,.35,wallMat,0,3.8,-10);box(.35,8,28,wallMat,-16,3.8,0);box(.35,8,28,wallMat,16,3.8,0);
+// windows
+const glass=new THREE.MeshStandardMaterial({color:0x80d5f5,roughness:.15,metalness:.05,emissive:0x174b62,emissiveIntensity:.2});
+for(let x=-12;x<=12;x+=6){box(3.5,3,.18,glass,x,4,-9.75);box(.12,3.2,.12,woodDark,x,4,-9.6);box(3.5,.12,.12,woodDark,x,4,-9.6)}
+function shelf(x,z){box(2.2,3,.65,wood,x,1.5,z);for(let y=.6;y<3;y+=.72){box(2.1,.12,.8,woodDark,x,y,z+.06);for(let i=0;i<8;i++){let colors=[0x167eaa,0xd9a23d,0xc65f57,0x54866b,0x7860a0];box(.18,.48,.45,mat(colors[(i+Math.round(x)+Math.round(z))%5]),x-.9+i*.25,y+.28,z+.05)}}}
+for(let x of [-12,-8,8,12]){shelf(x,-5);shelf(x,1)}
+for(let x of [-12,12]){shelf(x,7)}
+// front desk + reading tables
+box(4,.8,1.2,wood,0,.4,-7);box(1.1,.8,.12,blue,0,1,-7.5);
+for(let x of [-5,5])for(let z of [-1,5]){box(2.2,.18,1.4,wood,x,.9,z);for(let dx of [-.8,.8])box(.12,.9,.12,woodDark,x+dx,.4,z)}
+// plants
+function plant(x,z){let pot=new THREE.Mesh(new THREE.CylinderGeometry(.35,.45,.65,12),mat(0xb96f48));pot.position.set(x,.15,z);scene.add(pot);for(let i=0;i<6;i++){let leaf=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),green);leaf.scale.set(.65,1.8,.55);leaf.position.set(x+Math.cos(i)*.3,1+Math.sin(i*.8)*.3,z+Math.sin(i)*.3);leaf.rotation.z=Math.cos(i)*.4;scene.add(leaf)}}
+plant(-6,-6);plant(6,-6);plant(-13,5);plant(13,5);
+// Extra game furniture: chairs and computer stations.
+function chair(x,z,rot=0){let g=new THREE.Group();let seat=new THREE.Mesh(new THREE.BoxGeometry(.8,.16,.8),wood);seat.position.y=.62;g.add(seat);let back=new THREE.Mesh(new THREE.BoxGeometry(.8,.85,.14),blue);back.position.set(0,1.05,-.32);g.add(back);for(let dx of [-.3,.3])for(let dz of [-.3,.3]){let leg=new THREE.Mesh(new THREE.BoxGeometry(.09,.6,.09),woodDark);leg.position.set(dx,.3,dz);g.add(leg)}g.position.set(x,0,z);g.rotation.y=rot;scene.add(g);return g}
+function computerDesk(x,z){box(1.5,.16,.8,wood,x,.95,z);for(let dx of [-.62,.62])box(.1,.9,.1,woodDark,x+dx,.45,z);box(.72,.48,.08,mat(0x25394c),x,.1+1.25,z-.15);box(.64,.36,.04,glass,x,1.25,z-.09);box(.65,.06,.35,mat(0x313b49),x,1.02,z+.18);}
+for(let x of [-5,5])for(let z of [-1,5]){chair(x-1.35,z,Math.PI/2);chair(x+1.35,z,-Math.PI/2)}
+computerDesk(11,-1);computerDesk(11,2);computerDesk(11,5);
+// entrance portal/sign
+box(5,2.7,.2,woodDark,0,5,-9.4);box(4.6,2.3,.12,glass,0,5,-9.25);
+const sign=document.createElement('canvas');sign.width=512;sign.height=128;let sctx=sign.getContext('2d');sctx.fillStyle='#174d75';sctx.fillRect(0,0,512,128);sctx.fillStyle='#ffdf83';sctx.font='bold 58px sans-serif';sctx.textAlign='center';sctx.fillText('LIBRARY',256,82);let tex=new THREE.CanvasTexture(sign);let sm=new THREE.MeshBasicMaterial({map:tex});let signMesh=new THREE.Mesh(new THREE.PlaneGeometry(4.3,1.05),sm);signMesh.position.set(0,5.1,-9.15);scene.add(signMesh);
+// player character
+const player=new THREE.Group();scene.add(player);player.position.set(0,0,7);
+const body=new THREE.Mesh(new THREE.CapsuleGeometry(.36,.65,4,8),blue);body.position.y=1;player.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,16,12),mat(0xf0c8a8));head.position.y=1.75;player.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.34,12,8,0,Math.PI*2,0,Math.PI*.58),mat(0x55382d));hair.position.set(0,1.84,0);player.add(hair);
+const backpack=new THREE.Mesh(new THREE.BoxGeometry(.48,.55,.22),mat(0x17466b));backpack.position.set(0,1,.38);player.add(backpack);
+const bookMark=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.02),mat(0xffd36a));bookMark.position.set(0,1,.5);player.add(bookMark);
+// interactive shelf marker
+const marker=new THREE.Mesh(new THREE.TorusGeometry(.8,.07,8,40),new THREE.MeshBasicMaterial({color:0x45e0ff}));marker.rotation.x=Math.PI/2;marker.position.set(-8,.06,-5);scene.add(marker);
+let coins=120,xp=0,borrowedEver=0,returnedEver=0,builtCount=0,claimedMissions=[],savedShelfAssignments=null,owned=[
+ {id:'b1',title:'Dasar Ilmu Perpustakaan',author:'Wiji Suwarno',category:'Ilmu Perpustakaan',callNo:'020 SUW d',emoji:'📘',description:'Pengantar konsep dasar, fungsi, dan pengelolaan perpustakaan.',excerpt:'Perpustakaan merupakan institusi pengelola koleksi karya tulis, karya cetak, dan/atau karya rekam secara profesional untuk memenuhi kebutuhan pendidikan, penelitian, pelestarian, informasi, dan rekreasi.'},
+ {id:'b2',title:'Dunia Sains',author:'Tim Edukasi',category:'Sains',callNo:'500 TIM d',emoji:'🔬',description:'Pengenalan ilmu pengetahuan alam dan berbagai penemuan sains.',excerpt:'Sains membantu manusia memahami alam melalui pengamatan, pertanyaan, dan pengujian.'},
+ {id:'b3',title:'Cerita Nusantara',author:'A. Setiawan',category:'Fiksi',callNo:'899.221 SET c',emoji:'📕',description:'Kumpulan cerita yang terinspirasi dari keberagaman budaya Nusantara.',excerpt:'Setiap daerah memiliki kisah, tradisi, dan kearifan lokal yang diwariskan dari generasi ke generasi.'}
+];
+const store=[
+ {id:'b4',title:'Ensiklopedia Alam',author:'Rina Puspita',category:'Sains',callNo:'500 PUS e',emoji:'🌿',price:30,description:'Ensiklopedia ringkas tentang ekosistem, tumbuhan, dan hewan.',excerpt:'Alam tersusun dari ekosistem yang saling berhubungan dan menjaga keseimbangan kehidupan.'},
+ {id:'b5',title:'Astronomi untuk Semua',author:'D. Pratama',category:'Sains',callNo:'520 PRA a',emoji:'🌌',price:45,description:'Mengenal planet, bintang, galaksi, dan alam semesta.',excerpt:'Astronomi mempelajari benda langit dan fenomena yang terjadi di luar atmosfer bumi.'},
+ {id:'b6',title:'Sejarah Nusantara',author:'Maya Lestari',category:'Sejarah',callNo:'959.8 LES s',emoji:'🏛️',price:35,description:'Perjalanan sejarah masyarakat dan kerajaan di Nusantara.',excerpt:'Sejarah membantu kita memahami perubahan masyarakat dari masa ke masa.'},
+ {id:'b7',title:'Teknologi Digital',author:'Bima Aditya',category:'Teknologi',callNo:'004 ADI t',emoji:'💻',price:50,description:'Dasar teknologi informasi dan pemanfaatan teknologi digital.',excerpt:'Teknologi digital mengubah cara manusia membuat, menyimpan, dan bertukar informasi.'},
+ {id:'b8',title:'Seni dan Kreativitas',author:'Nadia Putri',category:'Seni',callNo:'700 PUT s',emoji:'🎨',price:25,description:'Inspirasi berkarya melalui seni dan proses kreatif.',excerpt:'Kreativitas tumbuh ketika kita berani mengeksplorasi gagasan dan mencoba pendekatan baru.'}
+];
+let borrowed=[];
+try{const saved=JSON.parse(localStorage.getItem('libraryTycoonSave')||'null');if(saved){if(Number.isFinite(saved.coins))coins=saved.coins;if(Number.isFinite(saved.xp))xp=saved.xp;if(Array.isArray(saved.owned))owned=saved.owned;if(Array.isArray(saved.borrowed))borrowed=saved.borrowed;if(Number.isFinite(saved.borrowedEver))borrowedEver=saved.borrowedEver;if(Number.isFinite(saved.returnedEver))returnedEver=saved.returnedEver;if(Number.isFinite(saved.builtCount))builtCount=saved.builtCount;if(Array.isArray(saved.claimedMissions))claimedMissions=saved.claimedMissions;if(Array.isArray(saved.shelves))savedShelfAssignments=saved.shelves}}catch(e){}
+const keys={};let running=false,nearShelf=false,vrSession=false;
+function showToast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}
+function updateStats(){document.getElementById('coins').textContent=coins;document.getElementById('count').textContent=owned.length;document.getElementById('level').textContent=1+Math.floor(xp/4);try{localStorage.setItem('libraryTycoonSave',JSON.stringify({coins,xp,owned,borrowed,borrowedEver,returnedEver,builtCount,claimedMissions,shelves:shelfInstances.map(s=>({id:s.id,bookIds:s.bookIds,ddcBand:s.ddcBand}))}))}catch(e){}}
+function drawCollection(){
+ document.getElementById('owned').innerHTML=owned.map(b=>`<div class="bookrow"><div class="cover">${b.emoji}</div><div><b>${b.title}</b><small>${borrowed.some(x=>x.id===b.id)?'Sedang dipinjam':'Tersedia di koleksi'}</small></div></div>`).join('');
+ document.getElementById('shop').innerHTML=store.map((b,i)=>`<div class="bookrow"><div class="cover">${b.emoji}</div><div><b>${b.title}</b><small>🪙 ${b.price} koin</small></div><button class="buy" data-buy="${i}">＋</button></div>`).join('');
+ document.querySelectorAll('[data-buy]').forEach(btn=>btn.onclick=()=>buyBook(+btn.dataset.buy));
+}
+function buyBook(i){let b=store[i];if(coins<b.price)return showToast('Koin belum cukup!');if(owned.some(o=>o.id===b.id))return showToast('Buku ini sudah ada di koleksi.');coins-=b.price;owned.push({...b});xp++;updateStats();drawCollection();showToast('Buku ditambahkan ke koleksi. Sekarang tata buku tersebut ke rak!');}
+
+function placedBookIds(){return new Set(shelfInstances.flatMap(s=>s.bookIds));}
+function getCorrectPlacementCount(){let count=0;for(const sh of shelfInstances){for(const id of sh.bookIds){const b=owned.find(x=>x.id===id);if(b&&getBookDdcBand(b)===sh.ddcBand)count++;}}return count;}
+const missionDefs=[
+ {id:'build',title:'Bangun fasilitas perpustakaan',desc:'Bangun 2 fasilitas atau perabot.',icon:'🏗️',goal:2,reward:50,progress:()=>builtCount},
+ {id:'shelve',title:'Tata buku sesuai klasifikasi DDC',desc:'Tempatkan 3 buku pada rak dengan rentang DDC yang sesuai.',icon:'📚',goal:3,reward:30,progress:()=>getCorrectPlacementCount()},
+ {id:'collect',title:'Lengkapi koleksi perpustakaan',desc:'Miliki minimal 5 judul buku.',icon:'📖',goal:5,reward:40,progress:()=>owned.length},
+ {id:'borrow',title:'Layani pemustaka',desc:'Selesaikan minimal 1 transaksi peminjaman.',icon:'🤝',goal:1,reward:25,progress:()=>borrowedEver},
+ {id:'return',title:'Selesaikan sirkulasi',desc:'Kembalikan minimal 1 buku yang dipinjam.',icon:'↩️',goal:1,reward:35,progress:()=>returnedEver}
+];
+function openMissionsPage(){
+ const cards=missionDefs.map(m=>{const n=Math.min(m.goal,m.progress()),done=n>=m.goal,claimed=claimedMissions.includes(m.id);return `<article class="missionitem"><div class="missionicon">${m.icon}</div><div class="missionbody"><b>${m.title}</b><small>${m.desc}</small><div class="missionbar"><span style="width:${Math.round(n/m.goal*100)}%"></span></div><small>Progress: ${n}/${m.goal}</small><div class="missionreward">🎁 Hadiah ${m.reward} koin</div></div><button class="missionclaim" data-claim="${m.id}" ${(!done||claimed)?'disabled':''}>${claimed?'Selesai':done?'Klaim':'Belum'}</button></article>`}).join('');
+ const html=`<div class="missionlist">${cards}</div><p class="pagesub" style="margin-top:16px">Selesaikan misi untuk memperoleh koin dan pengalaman. Progres tersimpan di perangkat ini.</p>`;
+ showGamePage('⭐ Misi Perpustakaan','Selesaikan tantangan untuk mengembangkan perpustakaanmu.',html,()=>{});
+ document.querySelectorAll('[data-claim]').forEach(btn=>btn.onclick=()=>claimMission(btn.dataset.claim));
+}
+function claimMission(id){const m=missionDefs.find(x=>x.id===id);if(!m||claimedMissions.includes(id)||m.progress()<m.goal)return;claimedMissions.push(id);coins+=m.reward;xp++;updateStats();showMissionsPage();showToast('Misi selesai! +'+m.reward+' koin');}
+function openArrangePage(){
+ const placed=placedBookIds();
+ const unplaced=owned.filter(b=>!placed.has(b.id));
+ const html=unplaced.length?`<p class="pagesub">Pilih rak untuk setiap buku. Cocokkan nomor panggil dengan kelompok DDC agar misi penataan selesai.</p>${unplaced.map(b=>`<div class="arrangeitem"><div><b>${b.emoji} ${b.title}</b><small>${b.author} · No. panggil: ${b.callNo}</small><small>Kelompok yang sesuai: ${ddcNames[getBookDdcBand(b)]||'DDC '+getBookDdcBand(b)}</small></div><select id="dest-${b.id}">${shelfInstances.map(s=>`<option value="${s.id}" ${s.ddcBand===getBookDdcBand(b)?'selected':''}>Rak ${shelfInstances.indexOf(s)+1} · ${ddcNames[s.ddcBand]}</option>`).join('')}</select><button data-place="${b.id}">Tempatkan</button></div>`).join('')}`:'<div class="pageempty"><div style="font-size:42px">✅</div><b>Semua buku sudah ditempatkan!</b><p>Periksa kembali apakah setiap buku berada pada rak dengan klasifikasi DDC yang sesuai.</p></div>';
+ showGamePage('🗂️ Atur Buku ke Rak','Susun koleksi berdasarkan nomor klasifikasi Dewey Decimal Classification (DDC).',html,()=>{});
+ document.querySelectorAll('[data-place]').forEach(btn=>btn.onclick=()=>{const id=btn.dataset.place;const select=document.getElementById('dest-'+id);const target=shelfInstances.find(s=>s.id===select.value);if(!target)return;for(const sh of shelfInstances)sh.bookIds=sh.bookIds.filter(x=>x!==id);target.bookIds.push(id);updateStats();openArrangePage();showToast('Buku berhasil ditempatkan di '+ddcNames[target.ddcBand]);});
+}
+
+function openCollection(){drawCollection();document.getElementById('drawerTitle').textContent='📚 Koleksi Perpustakaan';document.getElementById('drawerDesc').textContent='Buku yang dimiliki perpustakaan dan katalog untuk menambah koleksi.';document.getElementById('shopTitle').textContent='🛒 Toko Koleksi';document.getElementById('drawer').classList.add('show')}
+document.getElementById('collectionBtn').onclick=openCollection;
+document.getElementById('closeDrawer').onclick=()=>document.getElementById('drawer').classList.remove('show');
+const interactables=[];
+function registerObject(type,label,x,z,range=2.25,shelfId=null){interactables.push({type,label,x,z,range,shelfId});}
+// Register every existing shelf, table, plant, service counter and computer station.
+const shelfInstances=[];
+const ddcBands=[0,100,200,300,400,500,600,700,800,900];
+const ddcNames={0:'000 · Karya umum',100:'100 · Filsafat & psikologi',200:'200 · Agama',300:'300 · Ilmu sosial',400:'400 · Bahasa',500:'500 · Sains',600:'600 · Teknologi',700:'700 · Seni',800:'800 · Sastra',900:'900 · Sejarah'};
+function getBookDdcBand(book){const n=parseFloat(String(book.callNo||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?Math.floor(n/100)*100:0;}
+function registerShelf(x,z,initialBookIds=[]){const index=shelfInstances.length;const id='shelf-'+index;const record={id,x,z,bookIds:[...initialBookIds],ddcBand:ddcBands[index%ddcBands.length]};shelfInstances.push(record);registerObject('shelf','Rak buku',x,z,2.5,id);return record;}
+registerShelf(-12,-5,[]);registerShelf(-8,-5,[]);registerShelf(8,-5,[]);
+for(let x of [12])registerShelf(x,-5,[]);
+for(let x of [-12,-8,8,12])registerShelf(x,1,[]);
+for(let x of [-12,12])registerShelf(x,7,[]);
+if(Array.isArray(savedShelfAssignments)){
+ for(const savedShelf of savedShelfAssignments){
+  const sh=shelfInstances.find(s=>s.id===savedShelf.id);
+  if(sh&&Array.isArray(savedShelf.bookIds))sh.bookIds=savedShelf.bookIds.filter(id=>owned.some(b=>b.id===id));
+ }
+}
+for(let x of [-5,5])for(let z of [-1,5]){registerObject('table','Meja baca',x,z,2.0);registerObject('chair','Kursi baca',x-1.35,z,1.8);registerObject('chair','Kursi baca',x+1.35,z,1.8)}
+registerObject('desk','Meja layanan',0,-7,2.8);
+for(let [x,z] of [[-6,-6],[6,-6],[-13,5],[13,5]])registerObject('plant','Tanaman dekorasi',x,z,1.8);
+for(let z of [-1,2,5])registerObject('computer','Komputer katalog',11,z,2.0);
+const buildCatalog=[
+ {id:'shelf',name:'Rak buku',emoji:'📚',price:35}, {id:'table',name:'Meja baca',emoji:'🪵',price:30},
+ {id:'chair',name:'Kursi',emoji:'🪑',price:18}, {id:'sofa',name:'Sofa santai',emoji:'🛋️',price:45},
+ {id:'plant',name:'Tanaman',emoji:'🪴',price:12}, {id:'lamp',name:'Lampu berdiri',emoji:'💡',price:20},
+ {id:'computer',name:'Meja komputer',emoji:'💻',price:55}, {id:'wall',name:'Panel dinding',emoji:'🧱',price:40}
+];
+function addFurniture(id,x,z){
+ if(id==='shelf')shelf(x,z);
+ if(id==='table'){box(2,.16,1.2,wood,x,.95,z);for(let dx of [-.8,.8])for(let dz of [-.4,.4])box(.12,.9,.12,woodDark,x+dx,.45,z+dz)}
+ if(id==='chair')chair(x,z);
+ if(id==='sofa'){box(2,.55,.85,mat(0x557da5),x,.48,z);box(2,.9,.22,mat(0x456b91),x,.9,z-.33);for(let dx of [-.85,.85])box(.22,.55,.9,mat(0x456b91),x+dx,.55,z)}
+ if(id==='plant')plant(x,z);
+ if(id==='lamp'){let base=new THREE.Mesh(new THREE.CylinderGeometry(.28,.32,.12,16),woodDark);base.position.set(x,.06,z);scene.add(base);let pole=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1.7,10),woodDark);pole.position.set(x,.9,z);scene.add(pole);let shade=new THREE.Mesh(new THREE.ConeGeometry(.42,.48,16,1,true),mat(0xffdf83));shade.position.set(x,1.85,z);scene.add(shade)}
+ if(id==='computer')computerDesk(x,z);
+ if(id==='wall')box(3,3,.22,wallMat,x,1.5,z);
+ const label=buildCatalog.find(b=>b.id===id)?.name||'Perabot';
+ if(id==='shelf')registerShelf(x,z,[]);else registerObject(id,label,x,z,2.25);
+}
+function openBuildMenu(){
+ document.getElementById('drawerTitle').textContent='🔨 Bangun Perpustakaan';
+ document.getElementById('drawerDesc').textContent='Pilih bangunan atau perabot. Benda akan ditempatkan di dekat karakter.';
+ document.getElementById('owned').innerHTML='<div class="bookrow"><div class="cover">🏗️</div><div><b>Mode Konstruksi</b><small>Bangun dan lengkapi ruang perpustakaanmu.</small></div></div>';
+ document.getElementById('shopTitle').textContent='🧰 Katalog Bangunan & Perabot';
+ document.getElementById('shop').innerHTML=buildCatalog.map((b,i)=>`<div class="builditem"><div style="font-size:25px">${b.emoji}</div><div><b style="font-size:12px">${b.name}</b><small style="display:block;color:#69869a">🪙 ${b.price} koin</small></div><button data-build="${i}">Bangun</button></div>`).join('');
+ document.querySelectorAll('[data-build]').forEach(btn=>btn.onclick=()=>{let item=buildCatalog[+btn.dataset.build];if(coins<item.price)return showToast('Koin belum cukup!');coins-=item.price;let a=player.rotation.y;let x=THREE.MathUtils.clamp(player.position.x+Math.sin(a)*2.8,-13,13);let z=THREE.MathUtils.clamp(player.position.z-Math.cos(a)*2.8,-8,9);addFurniture(item.id,x,z);builtCount++;xp++;updateStats();showToast(item.name+' berhasil dibangun!');});
+ document.getElementById('drawer').classList.add('show');
+}
+document.getElementById('buildBtn').onclick=openBuildMenu;
+let pageStack=[];
+function showGamePage(title,subtitle,html,backAction){
+ const page={title,subtitle,html,backAction};pageStack.push(page);renderGamePage();document.getElementById('gamePage').classList.add('show');document.getElementById('drawer').classList.remove('show');
+}
+function renderGamePage(){const page=pageStack[pageStack.length-1];if(!page)return;document.getElementById('pageTitle').textContent=page.title;document.getElementById('pageSubtitle').textContent=page.subtitle||'';document.getElementById('pageContent').innerHTML=page.html;}
+function closeGamePage(){pageStack=[];document.getElementById('gamePage').classList.remove('show');}
+function backGamePage(){if(pageStack.length>1){pageStack.pop();renderGamePage()}else closeGamePage()}
+document.getElementById('pageBack').onclick=backGamePage;
+function bookCard(b,source){const loan=borrowed.some(x=>x.id===b.id);return `<article class="pagebook"><div class="cover">${b.emoji}</div><div class="pagebookinfo"><b>${b.title}</b><small>${b.author} · ${b.category}</small><small>${b.callNo}</small><small><span class="page-status ${loan?'loan':''}">${loan?'Dipinjam':'Tersedia'}</span></small></div><button data-openbook="${b.id}" data-source="${source}">Pilih</button></article>`}
+function openShelfPage(shelfId){const sh=shelfInstances.find(x=>x.id===shelfId);if(!sh)return;const books=sh.bookIds.map(id=>owned.find(b=>b.id===id)).filter(Boolean);const correct=books.filter(b=>getBookDdcBand(b)===sh.ddcBand).length;const html=`<div class="shelf-tools"><button id="shelfArrangeBtn">＋ Atur Buku ke Rak</button></div><div class="detailCard"><b>${ddcNames[sh.ddcBand]}</b><p>${correct} dari ${books.length} buku di rak ini sesuai klasifikasi DDC.</p></div>`+(books.length?`<div class="pagegrid">${books.map(b=>bookCard(b,'shelf')).join('')}</div>`:'<div class="pageempty"><div style="font-size:42px">📚</div><b>Rak ini masih kosong</b><p>Tambahkan koleksi melalui menu Atur Buku.</p></div>');
+ showGamePage('📚 '+`Rak Buku ${shelfInstances.indexOf(sh)+1}`,`Pilih buku dari rak. Kelompok rak: ${ddcNames[sh.ddcBand]}.`,html,()=>{});bindBookCards();document.getElementById('shelfArrangeBtn').onclick=openArrangePage;}
+function renderOPACPage(query=''){const q=query.trim().toLowerCase();const matches=owned.filter(b=>[b.title,b.author,b.category,b.callNo].some(v=>(v||'').toLowerCase().includes(q)));const html=`<input id="pageOpacSearch" class="page-search" type="search" placeholder="Cari judul, penulis, kategori, atau nomor panggil..." value="${query.replaceAll('&','&amp;').replaceAll('"','&quot;')}"><div class="pagesub">${matches.length} judul ditemukan dalam katalog perpustakaan</div>${matches.length?`<div class="pagegrid">${matches.map(b=>bookCard(b,'opac')).join('')}</div>`:'<div class="pageempty">Buku tidak ditemukan. Coba kata kunci lain.</div>'}`;
+ showGamePage('🔎 OPAC · Katalog Perpustakaan','Telusuri koleksi perpustakaan berdasarkan informasi bibliografi.',html,()=>{});bindBookCards();const input=document.getElementById('pageOpacSearch');input.oninput=()=>{const value=input.value;const current=pageStack[pageStack.length-1];current.html=buildOpacHtml(value);renderGamePage();bindBookCards();const next=document.getElementById('pageOpacSearch');next.focus();next.setSelectionRange(value.length,value.length)};}
+function buildOpacHtml(query=''){const q=query.trim().toLowerCase();const matches=owned.filter(b=>[b.title,b.author,b.category,b.callNo].some(v=>(v||'').toLowerCase().includes(q)));return `<input id="pageOpacSearch" class="page-search" type="search" placeholder="Cari judul, penulis, kategori, atau nomor panggil..." value="${query.replaceAll('&','&amp;').replaceAll('"','&quot;')}"><div class="pagesub">${matches.length} judul ditemukan dalam katalog perpustakaan</div>${matches.length?`<div class="pagegrid">${matches.map(b=>bookCard(b,'opac')).join('')}</div>`:'<div class="pageempty">Buku tidak ditemukan. Coba kata kunci lain.</div>'}`}
+function bindBookCards(){document.querySelectorAll('[data-openbook]').forEach(btn=>btn.onclick=()=>showBookDetail(btn.dataset.openbook,btn.dataset.source));}
+function showBookDetail(id,source='opac'){const b=owned.find(x=>x.id===id);if(!b)return;const loan=borrowed.find(x=>x.id===id);const html=`<div class="bookdetail"><div class="bigcover">${b.emoji}</div><div><h2>${b.title}</h2><div class="bookmeta">Penulis: ${b.author}<br>Kategori: ${b.category}<br>Nomor panggil: ${b.callNo}<br>Status: <b>${loan?'Sedang dipinjam':'Tersedia'}</b>${loan?`<br>Tanggal pinjam: ${loan.borrowedAt}<br>Batas pengembalian: ${loan.dueDate}`:''}</div><p>${b.description||'Deskripsi buku belum tersedia.'}</p><div class="pageactions">${loan?`<button class="page-return" id="pageReturn">↩ Kembalikan</button>`:`<button class="page-read" id="pageRead">📖 Baca</button><button class="page-borrow" id="pageBorrow">＋ Pinjam</button>`}</div></div></div>`;
+ showGamePage('📖 Detail Buku','Informasi koleksi dan pilihan layanan buku.',html,()=>{});const read=document.getElementById('pageRead');if(read)read.onclick=()=>openReaderPage(id);const borrow=document.getElementById('pageBorrow');if(borrow)borrow.onclick=()=>borrowBook(id);const ret=document.getElementById('pageReturn');if(ret)ret.onclick=()=>returnBook(id);}
+function openReaderPage(id){const b=owned.find(x=>x.id===id);if(!b)return;const html=`<article class="readerpaper"><div style="text-align:center;font-size:48px">${b.emoji}</div><h2>${b.title}</h2><div style="text-align:center;color:#7892a3">${b.author}</div><hr style="border:0;border-top:1px solid #e1edf4;margin:25px 0"><p>${b.excerpt||b.description||'Pratinjau bacaan belum tersedia.'}</p><p>Ini merupakan pratinjau bacaan dalam demo Library Tycoon.</p></article>`;showGamePage('📖 Baca Buku',b.title,html,()=>{});}
+function borrowBook(id){const b=owned.find(x=>x.id===id);if(!b||borrowed.some(x=>x.id===id))return showToast('Buku sedang tidak tersedia.');const now=new Date();const due=new Date(now);due.setDate(due.getDate()+7);const fmt=d=>d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});borrowed.push({id,borrowedAt:fmt(now),dueDate:fmt(due)});borrowedEver++;xp++;updateStats();showBookDetail(id);showToast('Buku berhasil dipinjam. Jangan lupa dikembalikan!');}
+function returnBook(id){if(borrowed.some(x=>x.id===id))returnedEver++;borrowed=borrowed.filter(x=>x.id!==id);updateStats();showBookDetail(id);showToast('Buku berhasil dikembalikan dan kini tersedia.');}
+function openOPAC(){renderOPACPage();}
+document.getElementById('opacBtn').onclick=openOPAC;document.getElementById('borrowedBtn').onclick=openBorrowedPage;document.getElementById('missionsBtn').onclick=openMissionsPage;document.getElementById('arrangeBtn').onclick=openArrangePage;
+function openBookshelf(shelfId){openShelfPage(shelfId)}
+function openBorrowedPage(){const loans=borrowed.map(l=>({loan:l,book:owned.find(b=>b.id===l.id)})).filter(x=>x.book);const html=loans.length?`<div class="pagegrid">${loans.map(({loan,book})=>`<article class="pagebook"><div class="cover">${book.emoji}</div><div class="pagebookinfo"><b>${book.title}</b><small>${book.author}</small><small>Batas kembali: ${loan.dueDate}</small></div><button data-returnlist="${book.id}">Kembalikan</button></article>`).join('')}</div>`:'<div class="pageempty">Belum ada buku yang dipinjam.</div>';showGamePage('📚 Buku yang Dipinjam','Daftar pinjaman dan pengembalian buku.',html,()=>{});document.querySelectorAll('[data-returnlist]').forEach(btn=>btn.onclick=()=>returnBook(btn.dataset.returnlist));}
+function nearestObject(){let p=player.position,best=null,dist=999;for(let o of interactables){let d=Math.hypot(p.x-o.x,p.z-o.z);if(d<o.range&&d<dist){best=o;dist=d}}return best}
+function interact(){let o=nearestObject();if(!o){showToast('Dekati rak, meja, kursi, komputer, atau perabot untuk berinteraksi.');return}
+ if(o.type==='shelf'){openBookshelf(o.shelfId);return}
+ if(o.type==='chair'){showToast('🪑 Kamu duduk di kursi. Tekan E lagi untuk berdiri.');player.position.x+=.15;return}
+ if(o.type==='table'){showToast('📖 Meja baca siap digunakan. Kamu bisa membaca koleksi di sini.');return}
+ if(o.type==='desk'){coins+=15;xp++;updateStats();showToast('🧑‍💼 Layanan pemustaka selesai · +15 koin');return}
+ if(o.type==='computer'){openOPAC();showToast('💻 OPAC dibuka · cari buku di katalog.');return}
+ if(o.type==='plant'){showToast('🪴 Tanaman dekorasi membuat ruang baca lebih nyaman.');return}
+ if(o.type==='sofa'){showToast('🛋️ Kamu duduk santai di sofa.');return}
+ if(o.type==='lamp'){showToast('💡 Lampu dinyalakan. Ruangan menjadi lebih terang.');return}
+ if(o.type==='wall'){showToast('🧱 Panel dinding perpustakaan.');return}
+ showToast(o.label+' siap digunakan.');
+}
+document.getElementById('interact').onclick=interact;
+document.getElementById('run').onclick=()=>{running=!running;showToast(running?'Berlari':'Berjalan')};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('gamePage').classList.contains('show'))backGamePage()});
+document.querySelectorAll('[data-move]').forEach(b=>{let d=b.dataset.move;const down=e=>{e.preventDefault();keys[d]=true},up=()=>keys[d]=false;b.addEventListener('pointerdown',down);b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up)});
+function movePlayer(dt){let forward=(keys.w||keys.arrowup||keys.up?1:0)-(keys.s||keys.arrowdown||keys.down?1:0),side=(keys.d||keys.arrowright||keys.right?1:0)-(keys.a||keys.arrowleft||keys.left?1:0);let len=Math.hypot(forward,side);if(len){forward/=len;side/=len;let speed=(running?6.5:3.6)*dt;player.position.x+=side*speed;player.position.z-=forward*speed;player.position.x=THREE.MathUtils.clamp(player.position.x,-14,14);player.position.z=THREE.MathUtils.clamp(player.position.z,-8,11);player.rotation.y=Math.atan2(side,forward);}}
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{let dt=Math.min(clock.getDelta(),.04);if(!vrSession){movePlayer(dt);let target=new THREE.Vector3(player.position.x,player.position.y+2.2,player.position.z+5.3);camera.position.lerp(target,.08);camera.lookAt(player.position.x,1.2,player.position.z-2.2);let nearby=nearestObject();document.getElementById('prompt').textContent=nearby?('E · '+nearby.label.toUpperCase()):'E · INTERAKSI';document.getElementById('prompt').style.display=nearby?'block':'none'}else{document.getElementById('prompt').style.display='none'}marker.rotation.z+=dt*.8;renderer.render(scene,camera)});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+const vrButton=VRButton.createButton(renderer);vrButton.style.display='none';document.body.appendChild(vrButton);
+document.getElementById('vrBtn').onclick=async()=>{if(!navigator.xr){showToast('Browser ini belum mendukung WebXR. Coba Chrome/Edge di perangkat dan headset yang kompatibel.');return}try{let supported=await navigator.xr.isSessionSupported('immersive-vr');if(!supported){showToast('Mode VR belum didukung perangkat atau browser ini.');return}if(!renderer.xr.isPresenting){let session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor','hand-tracking']});await renderer.xr.setSession(session);vrSession=true;document.getElementById('vrHint').style.display='block';session.addEventListener('end',()=>{vrSession=false;document.getElementById('vrHint').style.display='none';showToast('Keluar dari VR')});showToast('VR tersambung! Gerakkan kepala untuk melihat sekeliling.')}else{await renderer.xr.getSession().end()}}catch(err){showToast('VR gagal dimulai: pastikan headset terhubung dan halaman dibuka lewat HTTPS.')}};
+updateStats();drawCollection();
+</script>
+</body></html>
